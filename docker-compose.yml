@@ -1,0 +1,74 @@
+services:
+  dev:
+    build: .
+    container_name: python-dev
+    working_dir: /app
+    volumes:
+      - .:/app
+      - uv-cache:/root/.cache/uv
+    command: uv run python -m pytest --cov=app --cov-report=term-missing -v
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+
+  lint:
+    build: .
+    container_name: python-lint
+    working_dir: /app
+    volumes:
+      - .:/app
+      - uv-cache:/root/.cache/uv
+    command: uv run ruff check .
+
+  format:
+    build: .
+    container_name: python-format
+    working_dir: /app
+    volumes:
+      - .:/app
+      - uv-cache:/root/.cache/uv
+    command: uv run ruff format --check .
+
+  typecheck:
+    build: .
+    container_name: python-typecheck
+    working_dir: /app
+    volumes:
+      - .:/app
+      - uv-cache:/root/.cache/uv
+    command: uv run basedpyright src/
+
+  test:
+    build: .
+    container_name: python-test
+    working_dir: /app
+    volumes:
+      - .:/app
+      - uv-cache:/root/.cache/uv
+    command: uv run python -m pytest --cov=app --cov-report=term-missing -v
+
+  coverage:
+    build: .
+    container_name: python-coverage
+    working_dir: /app
+    volumes:
+      - .:/app
+      - uv-cache:/root/.cache/uv
+    command: uv run python -m pytest --cov=app --cov-report=html --cov-report=term-missing -v
+
+  all:
+    build: .
+    container_name: python-all-checks
+    working_dir: /app
+    volumes:
+      - .:/app
+      - uv-cache:/root/.cache/uv
+    command: >
+      sh -c "echo '--- LINT ---' && uv run ruff check . &&
+             echo '--- FORMAT ---' && uv run ruff format --check . &&
+             echo '--- TYPECHECK ---' && uv run basedpyright src/ &&
+             echo '--- TESTS ---' && uv run python -m pytest --cov=app --cov-report=term-missing -v &&
+             echo '--- ALL PASSED ---'"
+
+volumes:
+  uv-cache:
